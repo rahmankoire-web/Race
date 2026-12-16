@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEON RACER - NFS CAMERA</title>
+<style>
+body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}
+#top{display:flex;justify-content:space-between;padding:10px;background:#111;font-weight:bold}
+#top span{color:#facc15} #speed{font-size:26px;color:#ef4444}
+#game{width:100%;height:58vh;display:block}
+#dash{display:flex;justify-content:center;gap:8px;padding:6px}
+#dash div{background:#111;padding:8px 12px;border-radius:10px;font-size:13px}
+#controls{display:flex;justify-content:center;gap:10px;padding:8px}
+button{border:none;cursor:pointer}
+.c{width:70px;height:70px;border-radius:15px;background:#fff;font-size:28px}
+.pedal{width:85px;height:85px;border-radius:50%;color:#fff;font-weight:bold}
+#gas{background:#16a34a} #brake{background:#dc2626} #nitro{background:#22d3ee;color:#000}
+</style>
+</head>
+<body>
+<div id="top"><div>🏁 NEON RACER - NFS CAM</div><div><span id="speed">0</span> KM/H</div><div>Score: <span id="score">0</span></div></div>
+<canvas id="game" width="480" height="420"></canvas>
+<div id="dash"><div>GEAR: <b id="gear">N</b></div><div>NITRO: <b id="nitroTxt">100%</b></div><div>DIST: <b id="dist">0</b>m</div><div>LEVEL: <b id="level">1</b></div></div>
+<div id="controls">
+<button class="c" ontouchstart="steer=-1" ontouchend="steer=0" onmousedown="steer=-1" onmouseup="steer=0">◀</button>
+<button class="pedal" id="brake" ontouchstart="braking=true" ontouchend="braking=false" onmousedown="braking=true" onmouseup="braking=false">BRAKE</button>
+<button class="pedal" id="gas" ontouchstart="gas=true" ontouchend="gas=false" onmousedown="gas=true" onmouseup="gas=false">GAS</button>
+<button class="c" ontouchstart="steer=1" ontouchend="steer=0" onmousedown="steer=1" onmouseup="steer=0">▶</button>
+</div>
+<div style="text-align:center;padding-bottom:10px"><button onclick="startGame()" style="padding:12px 28px;background:#facc15;border-radius:20px;font-size:17px;font-weight:bold">▶ START ENGINE</button> <button id="nitro" onclick="doNitro()" style="padding:12px 18px;border-radius:20px;font-weight:bold">🔥 NITRO</button></div>
+<script>
+let cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let carX=0,speed=0,gas=false,braking=false,steer=0,playing=false,score=0,dist=0,nitro=100,offset=0,traffic=[],buildings=[],roadCurve=0,shake=0;
+for(let i=0;i<20;i++){buildings.push({z:i*120,side:i%2==0?-1:1,h:80+Math.random()*120,c:['#1e293b','#312e81','#7f1d1d','#064e3b'][Math.floor(Math.random()*4)]})}
+function startGame(){playing=true;speed=0;score=0;dist=0;traffic=[];nitro=100;carX=0}
+function doNitro(){if(nitro>20&&playing){speed+=50;nitro-=25;shake=6}}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowUp')gas=true;if(e.key==='ArrowDown')braking=true;if(e.key==='ArrowLeft')steer=-1;if(e.key==='ArrowRight')steer=1;if(e.key===' ')doNitro()});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowUp')gas=false;if(e.key==='ArrowDown')braking=false;if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer=0});
+setInterval(()=>{
+if(!playing){draw();return}
+if(gas)speed+=1.1; else speed-=0.5;
+if(braking)speed-=2.8;
+if(speed<0)speed=0; if(speed>280)speed=280;
+carX+=steer*(speed/28);
+if(carX<-1.2)carX=-1.2; if(carX>1.2)carX=1.2;
+offset+=speed/6; roadCurve=Math.sin(Date.now()/3000)*0.6;
+dist+=Math.floor(speed/20); score+=Math.floor(speed/80);
+nitro+=0.25; if(nitro>100)nitro=100;
+if(shake>0)shake--;
+if(Math.random()<0.025)traffic.push({lane:(Math.random()*2-1),z:800});
+traffic.forEach((t,i)=>{t.z-=speed/4+4; if(t.z<10&&Math.abs(t.lane-carX)<0.35){alert('💥 CRASH! Speed '+Math.floor(speed)+' KM/H\nScore: '+score);playing=false} if(t.z<-20)traffic.splice(i,1)});
+let gear=speed==0?'N':speed<60?'1':speed<120?'2':speed<180?'3':speed<240?'4':'5';
+document.getElementById('speed').textContent=Math.floor(speed);
+document.getElementById('score').textContent=score;
+document.getElementById('dist').textContent=dist;
+document.getElementById('nitroTxt').textContent=Math.floor(nitro)+'%';
+document.getElementById('gear').textContent=gear;
+document.getElementById('level').textContent=1+Math.floor(dist/1000);
+draw();
+},30);
+function draw(){
+// Sky
+let g=ctx.createLinearGradient(0,0,0,200);g.addColorStop(0,'#0f172a');g.addColorStop(1,'#7c3aed');ctx.fillStyle=g;ctx.fillRect(0,0,480,210);
+// Sun
+ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(240,80,30,0,7);ctx.fill();
+// Ground
+ctx.fillStyle='#111827';ctx.fillRect(0,210,480,210);
+// Buildings - move towards camera
+buildings.forEach(b=>{
+b.z-=speed/5+2; if(b.z<-50){b.z=1800;b.h=80+Math.random()*140}
+let persp=800/(b.z+100); let y=210-b.h*persp/2;
+let x=240 + b.side*(180*persp) + carX*-40*persp + roadCurve*persp*20;
+let w=90*persp;
+if(w>0&&w<300){ctx.fillStyle=b.c;ctx.fillRect(x,y,w,b.h*persp/2);ctx.fillStyle='#facc15';for(let wy=0;wy<4;wy++)for(let wx=0;wx<3;wx++){if(Math.random()>0.5)ctx.fillRect(x+8+wx*22*persp,y+10+wy*18*persp,10*persp,10*persp)}}
+});
+// Road - perspective
+ctx.fillStyle='#333';ctx.beginPath();ctx.moveTo(240-280+carX*40-roadCurve*30,420);ctx.lineTo(240-40-roadCurve*10,210);ctx.lineTo(240+40-roadCurve*10,210);ctx.lineTo(240+280+carX*40-roadCurve*30,420);ctx.fill();
+ctx.strokeStyle='#facc15';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(240-260+carX*40,420);ctx.lineTo(240-38,210);ctx.stroke();ctx.beginPath();ctx.moveTo(240+260+carX*40,420);ctx.lineTo(240+38,210);ctx.stroke();
+ctx.strokeStyle='#fff';ctx.setLineDash([35,25]);ctx.lineDashOffset=-offset;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(240+carX*40,420);ctx.lineTo(240-roadCurve*10,210);ctx.stroke();ctx.setLineDash([]);
+// Traffic cars - from far to near
+traffic.forEach(t=>{
+let persp=600/(t.z+80); let x=240 + (t.lane-carX)*180*persp - roadCurve*persp*30; let y=210 + (210- t.z*0.2)*persp/1.5; if(t.z>500)y=210+20*persp;
+let w=70*persp, h=100*persp; if(w<2)return;
+ctx.fillStyle='#111';ctx.fillRect(x-w/2-4,y+h*0.6,10*persp+6,18*persp);ctx.fillRect(x+w/2-4,y+h*0.6,10*persp+6,18*persp);
+ctx.fillStyle='#3b82f6';ctx.fillRect(x-w/2,y,w,h);
+ctx.fillStyle='#1e293b';ctx.fillRect(x-w/2+6,y+h*0.2,w-12,h*0.35);
+ctx.fillStyle='#ef4444';ctx.fillRect(x-w/2+4,y+h-6,12*persp,5*persp);ctx.fillRect(x+w/2-16
