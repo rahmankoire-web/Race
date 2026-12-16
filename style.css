@@ -1,0 +1,146 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #050c18;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+}
+
+.game-shell {
+  width: 100%;
+  max-width: 560px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+}
+
+h1 {
+  font-size: 21px;
+  font-style: italic;
+}
+
+h1 span {
+  color: #ffcf4a;
+}
+
+.stage {
+  position: relative;
+  height: 70vh;
+  min-height: 400px;
+  overflow: hidden;
+  border: 2px solid #159ac0;
+  border-radius: 15px;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.hud div {
+  background: #071426dd;
+  padding: 9px;
+  border-radius: 8px;
+}
+
+.hud b {
+  display: block;
+  font-size: 17px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #071426bb;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.panel {
+  text-align: center;
+  background: #102b49;
+  border: 1px solid #65dfff;
+  padding: 25px;
+  border-radius: 15px;
+  width: 85%;
+}
+
+.panel h2 {
+  font-size: 35px;
+  color: #ffcf4a;
+}
+
+.panel p {
+  color: #b5c9da;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg,#00d4ed,#1c9cff);
+  color: #041322;
+  font-weight: bold;
+}
+
+#start {
+  padding: 15px 25px;
+  width: 100%;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 80px;
+}
+
+.controls button {
+  width: 75px;
+  height: 55px;
+  font-size: 25px;
+  background: #123b59;
+  color: white;
+  border: 1px solid #4bdcf4;
+  touch-action: none;
+}
+
+.controls span {
+  font-size: 10px;
+  color: #7fa9c5;
+  letter-spacing: 2px;
+}
+
+@media(max-height: 600px) {
+  .stage {
+    height: 65vh;
+    min-height: 330px;
+  }
+}
